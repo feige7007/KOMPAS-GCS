@@ -36,6 +36,7 @@ class DroneControllerGUI:
         self.safety: Optional[SafetyManager] = None
         self.preflight: Optional[PreflightChecker] = None
         self._takeoff_pending = False
+        self._movement_pending = False
         self.logger = logging.getLogger(__name__)
 
         # Core components
@@ -797,51 +798,59 @@ class DroneControllerGUI:
 
     def move_drone(self, direction: str):
         """Move drone in specified direction"""
-        if not self.controller:
+        if not self.controller or self._movement_pending:
             return
+        self._movement_pending = True
 
         distance = self._default_move_distance()
 
         def move_thread():
             success = False
-            if direction == 'forward':
-                success = self.controller.move_forward(distance)
-            elif direction == 'backward':
-                success = self.controller.move_backward(distance)
-            elif direction == 'left':
-                success = self.controller.move_left(distance)
-            elif direction == 'right':
-                success = self.controller.move_right(distance)
-            elif direction == 'up':
-                success = self.controller.move_up(distance)
-            elif direction == 'down':
-                success = self.controller.move_down(distance)
+            try:
+                if direction == 'forward':
+                    success = self.controller.move_forward(distance)
+                elif direction == 'backward':
+                    success = self.controller.move_backward(distance)
+                elif direction == 'left':
+                    success = self.controller.move_left(distance)
+                elif direction == 'right':
+                    success = self.controller.move_right(distance)
+                elif direction == 'up':
+                    success = self.controller.move_up(distance)
+                elif direction == 'down':
+                    success = self.controller.move_down(distance)
 
-            if success:
-                self.log_message(f"Moved {direction} {distance}cm")
-            else:
-                self.log_message(f"Failed to move {direction}")
+                if success:
+                    self.log_message(f"Moved {direction} {distance}cm")
+                else:
+                    self.log_message(f"Failed to move {direction}")
+            finally:
+                self._movement_pending = False
 
         threading.Thread(target=move_thread, daemon=True).start()
 
     def rotate_drone(self, direction: str):
         """Rotate drone in specified direction"""
-        if not self.controller:
+        if not self.controller or self._movement_pending:
             return
+        self._movement_pending = True
 
         degrees = self._default_rotation_degrees()
 
         def rotate_thread():
             success = False
-            if direction == 'left':
-                success = self.controller.rotate_counterclockwise(degrees)
-            elif direction == 'right':
-                success = self.controller.rotate_clockwise(degrees)
+            try:
+                if direction == 'left':
+                    success = self.controller.rotate_counterclockwise(degrees)
+                elif direction == 'right':
+                    success = self.controller.rotate_clockwise(degrees)
 
-            if success:
-                self.log_message(f"Rotated {direction} {degrees}°")
-            else:
-                self.log_message(f"Failed to rotate {direction}")
+                if success:
+                    self.log_message(f"Rotated {direction} {degrees}°")
+                else:
+                    self.log_message(f"Failed to rotate {direction}")
+            finally:
+                self._movement_pending = False
 
         threading.Thread(target=rotate_thread, daemon=True).start()
 
