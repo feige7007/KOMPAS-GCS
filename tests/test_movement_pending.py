@@ -12,19 +12,6 @@ import threading
 import unittest
 from unittest.mock import MagicMock
 
-# The GUI module imports tkinter/cv2 at module load, but these unit tests only
-# exercise the movement-guard logic on an object built without __init__. Stub
-# those modules so the import works on a headless machine.
-_TK_ATTRS = ("ttk", "messagebox", "scrolledtext", "filedialog", "colorchooser",
-             "simpledialog", "font")
-for name in ("tkinter", "cv2", "PIL.ImageTk"):
-    sys.modules.setdefault(name, types.ModuleType(name))
-for attr in _TK_ATTRS:
-    full = "tkinter." + attr
-    sys.modules.setdefault(full, types.ModuleType(full))
-    if not hasattr(sys.modules["tkinter"], attr):
-        setattr(sys.modules["tkinter"], attr, sys.modules[full])
-
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from gui.main_window import DroneControllerGUI  # noqa: E402
