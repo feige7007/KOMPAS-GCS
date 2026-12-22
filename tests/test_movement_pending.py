@@ -9,7 +9,6 @@ touch are supplied. A fake controller records calls and blocks until released.
 import os
 import sys
 import threading
-import types
 import unittest
 from unittest.mock import MagicMock
 
