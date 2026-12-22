@@ -138,6 +138,7 @@ class DroneControllerGUIFlightSettingsTests(unittest.TestCase):
         win.speed_var = MagicMock()
         win.speed_label = MagicMock()
         win.log_message = MagicMock()
+        win._movement_pending = False
         return win
 
     def test_move_drone_uses_configured_default_move_distance(self):
